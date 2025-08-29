@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bill Tracker</title>
+  <style>
+    :root {
+      --primary: #0077cc;
+      --danger: #e74c3c;
+      --success: #2ecc71;
+      --bg: #f9f9f9;
+      --card-bg: #ffffff;
+      --text: #333;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: var(--bg);
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: var(--card-bg);
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    h1, h2 {
+      text-align: center;
+      color: var(--primary);
+      margin-bottom: 20px;
+    }
+
+    label {
+      font-weight: bold;
+      color: var(--text);
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #005fa3;
+    }
+
+    ul {
+      list-style-type: none;
+      padding: 0;
+    }
+
+    li {
+      background: #eef6fc;
+      margin: 8px 0;
+      padding: 10px;
+      border-left: 5px solid var(--primary);
+      border-radius: 6px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .locked {
+      text-align: center;
+      color: #888;
+      margin-top: 20px;
+      font-style: italic;
+    }
+
+    .summary p {
+      font-size: 16px;
+      margin: 8px 0;
+    }
+
+    .summary span {
+      font-weight: bold;
+    }
+
+    .positive {
+      color: var(--success);
+    }
+
+    .negative {
+      color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>💸 Bill Tracker</h1>
+
+    <div class="balance-section">
+      <label for="balance">Enter Current Balance:</label>
+      <input type="number" id="balance" placeholder="e.g. 1000" />
+      <button onclick="setBalance()">Set Balance</button>
+    </div>
+
+    <div id="lockedMessage" class="locked">
+      <p>Please enter your current balance to unlock bill tracking.</p>
+    </div>
+
+    <div class="bill-section hidden" id="billForm">
+      <h2>Add a Bill</h2>
+      <input type="text" id="billName" placeholder="Bill Name" />
+      <input type="number" id="billAmount" placeholder="Amount Due" />
+      <button onclick="addBill()">Add Bill</button>
+    </div>
+
+    <div class="summary hidden" id="summarySection">
+      <h2>📋 Bills</h2>
+      <ul id="billList"></ul>
+      <p>Total Bills: $<span id="totalBills">0</span></p>
+      <p>Remaining Balance: $<span id="remainingBalance" class="positive">0</span></p>
+    </div>
+  </div>
+
+  <script>
+    let balance = 0;
+    let bills = [];
+
+    function formatCurrency(value) {
+      return value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function setBalance() {
+      const balanceInput = document.getElementById("balance").value;
+      balance = parseFloat(balanceInput);
+
+      if (isNaN(balance) || balance <= 0) {
+        alert("Please enter a valid positive balance.");
+        return;
+      }
+
+      document.getElementById("remainingBalance").textContent = formatCurrency(balance);
+      updateBalanceColor(balance);
+      document.getElementById("billForm").classList.remove("hidden");
+      document.getElementById("summarySection").classList.remove("hidden");
+      document.getElementById("lockedMessage").classList.add("hidden");
+    }
+
+    function addBill() {
+      const name = document.getElementById("billName").value;
+      const amount = parseFloat(document.getElementById("billAmount").value);
+
+      if (!name || isNaN(amount) || amount <= 0) {
+        alert("Please enter a valid bill name and amount.");
+        return;
+      }
+
+      bills.push({ name, amount });
+      updateBillList();
+      document.getElementById("billName").value = "";
+      document.getElementById("billAmount").value = "";
+    }
+
+    function updateBillList() {
+      const billList = document.getElementById("billList");
+      billList.innerHTML = "";
+
+      let total = 0;
+      bills.forEach(bill => {
+        total += bill.amount;
+        const li = document.createElement("li");
+        li.textContent = `${bill.name}: $${formatCurrency(bill.amount)}`;
+        billList.appendChild(li);
+      });
+
+      document.getElementById("totalBills").textContent = formatCurrency(total);
+      const remaining = balance - total;
+      document.getElementById("remainingBalance").textContent = formatCurrency(remaining);
+      updateBalanceColor(remaining);
+    }
+
+    function updateBalanceColor(amount) {
+      const balanceSpan = document.getElementById("remainingBalance");
+      if (amount < 0) {
+        balanceSpan.classList.add("negative");
+        balanceSpan.classList.remove("positive");
+      } else {
+        balanceSpan.classList.add("positive");
+        balanceSpan.classList.remove("negative");
+      }
+    }
+  </script>
+</body>
+</html>
